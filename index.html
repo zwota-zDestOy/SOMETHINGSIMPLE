@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Happy Birthday Kavya 🎂</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css?family=Poppins:700,400&display=swap');
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Poppins', Arial, sans-serif;
+      text-align: center;
+      overflow: hidden;
+      background: linear-gradient(-45deg, #ff66b2, #6a0dad, #000000, #ffd700);
+      background-size: 400% 400%;
+      animation: bgGradient 16s ease infinite;
+    }
+    @keyframes bgGradient {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .section {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      opacity: 0;
+      transform: scale(0.96);
+      transition: opacity 1s, transform 1s;
+      padding: 0 20px;
+    }
+    .active {
+      display: flex;
+      opacity: 1;
+      transform: scale(1.03);
+    }
+
+    h1 {
+      font-size: 3.5em;
+      /* Animated gradient text */
+      background: linear-gradient(90deg, #ff3399, #ffd700, #fff, #ff3399, #ffd700);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: textShift 6s ease infinite alternate, glow 2.5s ease-in-out infinite alternate;
+      -webkit-font-smoothing: antialiased;
+      font-smoothing: antialiased;
+      transform: translateZ(0);
+      margin-bottom: 15px;
+      text-shadow: 0 0 10px #ffd700, 0 0 20px #ff3399;
+    }
+    @keyframes textShift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 100% 50%; }
+    }
+    @keyframes glow {
+      0% { text-shadow: 0 0 10px #6a0dad, 0 0 20px #ffd700; }
+      100% { text-shadow: 0 0 35px #ff3399, 0 0 50px #ffd700; }
+    }
+
+    .typewriter {
+      display: inline-block;
+      font-size: 1.9em;
+      color: #fff;
+      border-right: 0.14em solid #ffd700;
+      white-space: nowrap;
+      overflow: hidden;
+      letter-spacing: 0.15em;
+      animation: blinkCaret 0.9s step-end infinite;
+      max-width: 90vw;
+      margin-bottom: 25px;
+    }
+    @keyframes blinkCaret {
+      0%, 100% { border-color: transparent; }
+      50% { border-color: #ffd700; }
+    }
+
+    .emoji {
+      font-size: 4.2em;
+      margin-bottom: 30px;
+      animation: float 3.2s ease-in-out infinite;
+      user-select: none;
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    button {
+      margin-top: 15px;
+      padding: 15px 32px;
+      font-size: 19px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #ff3399, #ffd700);
+      color: white;
+      cursor: pointer;
+      box-shadow: 0px 4px 16px rgba(0,0,0,0.5);
+      transition: transform 0.3s, box-shadow 0.3s;
+      user-select: none;
+    }
+    button:hover, button:focus {
+      transform: scale(1.1);
+      box-shadow: 0px 6px 30px rgba(0,0,0,0.7);
+      outline: none;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 20;
+    }
+  </style>
+</head>
+<body>
+  <div class="section active" id="page1">
+    <h1>Hey Kavya 👋</h1>
+    <div id="tw1" class="typewriter"></div>
+    <div class="emoji">💫✨</div>
+    <button onclick="nextPage()">Next ➡️</button>
+  </div>
+
+  <div class="section" id="page2">
+    <h1>🎈 Can you guess what day it is? 🎈</h1>
+    <div id="tw2" class="typewriter"></div>
+    <div class="emoji">🎊🥳</div>
+    <button onclick="nextPage()">Next ➡️</button>
+  </div>
+
+  <div class="section" id="page3">
+    <h1>🎂 Time for cake & sweetness 🎂</h1>
+    <div id="tw3" class="typewriter"></div>
+    <div class="emoji">🍰🍭🍫</div>
+    <button onclick="nextPage()">Next ➡️</button>
+  </div>
+
+  <div class="section" id="page4">
+    <h1>🎉 Happy Birthday Kavya! 🎉</h1>
+    <div id="tw4" class="typewriter"></div>
+    <div class="emoji">🌹✨🌟</div>
+  </div>
+
+  <canvas id="confetti"></canvas>
+  <audio id="song" src="https://www2.cs.uic.edu/~i101/SoundFiles/HappyBirthday.mid" preload="auto"></audio>
+
+  <script>
+    // Messages for typewriter
+    const messages = [
+      "I have something magical just for you today...",
+      "Hint: It only comes once every year! 🌸",
+      "But the sweetest part is... YOU 🥰",
+      "Wishing you endless joy, success, & love. — From Deepanshu 💖"
+    ];
+    const typewriterIds = ['tw1', 'tw2', 'tw3', 'tw4'];
+
+    function typewriter(elementId, message, speed = 40, cb) {
+      let index = 0;
+      const el = document.getElementById(elementId);
+      el.textContent = "";
+      function type() {
+        if (index < message.length) {
+          el.textContent += message.charAt(index);
+          index++;
+          setTimeout(type, speed + (Math.random() * 30));
+        } else if (cb) cb();
+      }
+      type();
+    }
+
+    // Initialize first message
+    typewriter(typewriterIds[0], messages[0]);
+
+    // Page navigation
+    let currentPage = 1;
+    const totalPages = 4;
+
+    function nextPage() {
+      document.getElementById(`page${currentPage}`).classList.remove('active');
+      currentPage++;
+      if (currentPage <= totalPages) {
+        document.getElementById(`page${currentPage}`).classList.add('active');
+        typewriter(typewriterIds[currentPage - 1], messages[currentPage - 1]);
+      }
+      if (currentPage === 3) {
+        document.getElementById('song').play();
+      }
+      if (currentPage === 4) {
+        startConfetti();
+      }
+    }
+
+    // Confetti setup & animation
+    const canvas = document.getElementById('confetti');
+    const ctx = canvas.getContext('2d');
+    let confettiPieces = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function ConfettiPiece() {
+      this.x = Math.random() * canvas.width;
+      this.y = Math.random() * canvas.height - canvas.height * 0.3;
+      this.size = Math.random() * 8 + 5;
+      this.speed = Math.random() * 2 + 2;
+      this.gravity = 0.15 + Math.random() * 0.1;
+      this.tilt = Math.random() * 15 - 7.5;
+      this.tiltAngle = Math.random() * Math.PI * 2;
+      this.tiltSpeed = Math.random() * 0.04 + 0.02;
+      const colors = ['#ff3399', '#ffd700', '#6a0dad', '#00e6e6', '#ffffff'];
+      this.color = colors[Math.floor(Math.random() * colors.length)];
+    }
+
+    function startConfetti() {
+      confettiPieces = [];
+      for (let i = 0; i < 250; i++) {
+        confettiPieces.push(new ConfettiPiece());
+      }
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach(c => {
+        c.y += c.speed + c.gravity;
+        c.x += Math.sin(c.tiltAngle) * 2;
+        c.tiltAngle += c.tiltSpeed;
+        if (c.y > canvas.height) {
+          c.y = -c.size - Math.random() * 20;
+          c.x = Math.random() * canvas.width;
+        }
+        ctx.save();
+        ctx.translate(c.x, c.y);
+        ctx.rotate(c.tiltAngle);
+        ctx.fillStyle = c.color;
+        ctx.fillRect(-c.size / 2, -c.size / 2, c.size, c.size);
+        ctx.restore();
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+  </script>
+</body>
+</html>
